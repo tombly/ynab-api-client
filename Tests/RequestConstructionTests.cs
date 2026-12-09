@@ -58,7 +58,7 @@ public class RequestConstructionTests
     public async Task CreatePayee_posts_wrapped_payee_body()
     {
         var client = FakeHttpMessageHandler.CreateClient(out var handler,
-            """{"data":{"payee":{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false},"server_knowledge":1}}""",
+            """{"data":{"payee":{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false,"hidden":false,"categorization":"history","default_category_id":null},"server_knowledge":1}}""",
             HttpStatusCode.Created);
 
         var response = await client.CreatePayeeAsync("plan-1", new PostPayeeWrapper { Payee = new PostPayee { Name = "Grocer" } });
@@ -144,4 +144,52 @@ public class RequestConstructionTests
 
         Assert.Equal("https://localhost:5001/v1/plans", handler.Request!.RequestUri!.ToString());
     }
+
+    [Fact]
+    public async Task DeletePayee_deletes_by_id_and_passes_the_replacement_payee()
+    {
+        var client = FakeHttpMessageHandler.CreateClient(out var handler, DeletedPayeeJson);
+
+        await client.DeletePayeeAsync("plan-1", "payee-9", new Guid("22222222-2222-2222-2222-222222222222"));
+
+        Assert.Equal(HttpMethod.Delete, handler.Request!.Method);
+        Assert.Equal("https://api.ynab.com/v1/plans/plan-1/payees/payee-9?replacement_payee_id=22222222-2222-2222-2222-222222222222",
+            handler.Request.RequestUri!.ToString());
+        Assert.Null(handler.RequestBody);
+    }
+
+    [Fact]
+    public async Task DeletePayee_without_a_replacement_sends_no_query()
+    {
+        var client = FakeHttpMessageHandler.CreateClient(out var handler, DeletedPayeeJson);
+
+        var response = await client.DeletePayeeAsync("plan-1", "payee-9");
+
+        Assert.Equal("https://api.ynab.com/v1/plans/plan-1/payees/payee-9", handler.Request!.RequestUri!.ToString());
+        Assert.True(response.Payee.Deleted);
+    }
+
+    [Fact]
+    public async Task UpdatePayee_sends_hidden_categorization_and_default_category()
+    {
+        var client = FakeHttpMessageHandler.CreateClient(out var handler,
+            """{"data":{"payee":{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false,"hidden":true,"categorization":"fixed","default_category_id":"33333333-3333-3333-3333-333333333333"},"server_knowledge":3}}""");
+
+        await client.UpdatePayeeAsync("plan-1", "payee-9", new PatchPayeeWrapper
+        {
+            Payee = new SavePayee
+            {
+                Hidden = true,
+                Categorization = PayeeCategorization.Fixed,
+                DefaultCategoryId = new Guid("33333333-3333-3333-3333-333333333333")
+            }
+        });
+
+        Assert.Equal(HttpMethod.Patch, handler.Request!.Method);
+        Assert.Equal("""{"payee":{"hidden":true,"categorization":"fixed","default_category_id":"33333333-3333-3333-3333-333333333333"}}""",
+            handler.RequestBody);
+    }
+
+    private const string DeletedPayeeJson =
+        """{"data":{"payee":{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Old Grocer","deleted":true,"hidden":false,"categorization":"none","default_category_id":null},"server_knowledge":4}}""";
 }

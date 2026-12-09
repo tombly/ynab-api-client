@@ -190,6 +190,15 @@ public class YnabApiClient(HttpClient httpClient) : IYnabApiClient
     }
 
     /// <inheritdoc />
+    public Task<SavePayeeResponse> DeletePayeeAsync(string planId, string payeeId, Guid? replacementPayeeId = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(planId);
+        ArgumentNullException.ThrowIfNull(payeeId);
+        return SendAsync<SavePayeeResponse>(HttpMethod.Delete,
+            $"plans/{Escape(planId)}/payees/{Escape(payeeId)}{Query(("replacement_payee_id", replacementPayeeId))}", null, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<PayeeLocationsResponse> GetPayeeLocationsAsync(string planId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(planId);
@@ -290,6 +299,7 @@ public class YnabApiClient(HttpClient httpClient) : IYnabApiClient
     }
 
     /// <inheritdoc />
+    [Obsolete("YNAB now imports transactions on linked accounts automatically. The endpoint performs no import and always returns an empty list of transaction ids.")]
     public Task<TransactionsImportResponse> ImportTransactionsAsync(string planId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(planId);

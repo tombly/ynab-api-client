@@ -5,8 +5,8 @@
     <PackageDescription>A client for calling YNAB's API from .NET</PackageDescription>
     <PackageId>Ynab.Api.Client</PackageId>
     <PackageTags>ynab;api;client;dotnetcore;dotnet;sdk</PackageTags>
-    <Version>2.0.0</Version>
-    <PackageReleaseNotes>Tracks YNAB API v1.86.0. Breaking release — see MIGRATING.md in the repo. Budgets are now plans (GetBudgetsAsync is now GetPlansAsync, etc.) following the YNAB API rename, and the API surface is modernized: PascalCase record models with required/init members, DateOnly for dates, single methods with optional parameters, TransactionFilterType enum, namespace-level ApiException. Adds category/category group/payee creation, money movement endpoints, until_date filtering, formatted/currency amount fields, and recurring goal frequency.</PackageReleaseNotes>
+    <Version>3.0.0</Version>
+    <PackageReleaseNotes>Tracks YNAB API v1.95.0. Breaking release, see MIGRATING.md in the repo: Payee has the required Hidden and Categorization (new PayeeCategorization enum) and an optional DefaultCategoryId, and PlanDetail.ScheduledTransactions is a list of ScheduledTransactionDetail. Adds DeletePayeeAsync and the new payee settings on SavePayee. ImportTransactionsAsync is obsolete: YNAB imports linked accounts automatically. Category target docs follow the API: monthly and yearly targets take a due date (goal_target_date), and yearly ones require it.</PackageReleaseNotes>
     <Authors>Tom Bulatewicz</Authors>
     <PackageProjectUrl>https://github.com/tombly/ynab-api-client</PackageProjectUrl>
     <TargetFramework>net10.0</TargetFramework>

@@ -1,3 +1,35 @@
+# Migrating from 2.x to 3.x
+
+Version 3.0 follows YNAB API v1.95.0. The breaks are only for code that **builds** these records itself, such as a mock client or test fixtures; code that only reads API responses compiles unchanged.
+
+## 1. Payees have hidden, categorization and default category (API v1.93)
+
+`Payee` has two new spec-required properties and one optional one:
+
+| Property | Type | Meaning |
+|---|---|---|
+| `Hidden` | `bool` (required) | Hidden payees are not suggested when entering transactions. |
+| `Categorization` | `PayeeCategorization` (required) | `History` (the category from recent transactions), `Fixed` (always `DefaultCategoryId`) or `None`. |
+| `DefaultCategoryId` | `Guid?` | The category new transactions get, or null if not auto-categorized. |
+
+An object initializer for `Payee` must now set `Hidden` and `Categorization`. Deserializing a payee without them throws `JsonException`, as for any spec-required field; YNAB always sends them since v1.93.
+
+`SavePayee` (for `UpdatePayeeAsync`) accepts the same three as optional properties.
+
+## 2. A plan's scheduled transactions are full details (API v1.89)
+
+`PlanDetail.ScheduledTransactions` changed from `IReadOnlyList<ScheduledTransactionSummary>?` to `IReadOnlyList<ScheduledTransactionDetail>?`, which adds `AccountName`, `PayeeName`, `CategoryName` and `Subtransactions`. `ScheduledTransactionDetail` derives from `ScheduledTransactionSummary`, so code reading the list compiles unchanged; code assigning it must supply details.
+
+## 3. New and deprecated operations
+
+- `DeletePayeeAsync(planId, payeeId, replacementPayeeId)` deletes a payee (API v1.94), optionally moving its transactions to another payee. Implementations of `IYnabApiClient` must add it.
+- `ImportTransactionsAsync` is `[Obsolete]` (API v1.88): YNAB imports linked accounts automatically, and the endpoint now performs no import.
+
+## 4. Behavior changes on YNAB's side, no code change
+
+- Categories: a `goal_frequency` of `monthly` or `yearly` can now be combined with `GoalTargetDate`, the date the target is next due, and `yearly` requires it (v1.91). A `GoalTarget` of 0 removes the target, and a negative one is rejected (v1.90).
+- Payee names must be unique ignoring case, may not start with YNAB's reserved names, and transfer payees can't be renamed (v1.95).
+
 # Migrating from 1.x to 2.x
 
 Version 2.0 is a breaking release with two independent causes: the YNAB API renamed budgets to plans (API v1.79.0), and the client was modernized from generated NSwag code to idiomatic hand-maintained C#. **The wire format is unchanged** — every request and response still matches the YNAB API exactly — so migration is purely a matter of renaming and type adjustments in your code. Most consumers can migrate with find-and-replace plus compiler errors as a checklist.
