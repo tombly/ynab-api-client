@@ -107,6 +107,12 @@ public interface IYnabApiClient
     /// <param name="body">The payee to update.</param>
     Task<SavePayeeResponse> UpdatePayeeAsync(string planId, string payeeId, PatchPayeeWrapper body, CancellationToken cancellationToken = default);
 
+    /// <summary>Deletes a payee.  Its transactions, scheduled transactions, rename rules and locations move to the replacement payee, or, without one, are left with no payee and its rename rules and locations are deleted.  Transfer payees and the Starting Balance and balance adjustment payees cannot be deleted.</summary>
+    /// <param name="planId">The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled.</param>
+    /// <param name="payeeId">The id of the payee.</param>
+    /// <param name="replacementPayeeId">The id of the payee to move the deleted payee's transactions to.  It cannot be a transfer payee.</param>
+    Task<SavePayeeResponse> DeletePayeeAsync(string planId, string payeeId, Guid? replacementPayeeId = null, CancellationToken cancellationToken = default);
+
     /// <summary>Returns all payee locations.</summary>
     /// <param name="planId">The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled.</param>
     Task<PayeeLocationsResponse> GetPayeeLocationsAsync(string planId, CancellationToken cancellationToken = default);
@@ -167,8 +173,9 @@ public interface IYnabApiClient
     /// <param name="body">The transactions to update. Each transaction must have either an `id` or `import_id` specified.</param>
     Task<SaveTransactionsResponse> UpdateTransactionsAsync(string planId, PatchTransactionsWrapper body, CancellationToken cancellationToken = default);
 
-    /// <summary>Imports available transactions on all linked accounts for the given plan. Linked accounts allow transactions to be imported directly from a specified financial institution and this endpoint initiates that import. Sending a request to this endpoint is the equivalent of clicking "Import" on each account in the web application or tapping the "New Transactions" banner in the mobile applications.</summary>
+    /// <summary>DEPRECATED: This endpoint is no longer needed because YNAB now automatically imports transactions on linked accounts.  Requests are still accepted for backwards compatibility but no import is performed and the response will always contain an empty list of transaction ids.</summary>
     /// <param name="planId">The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled.</param>
+    [Obsolete("YNAB now imports transactions on linked accounts automatically. The endpoint performs no import and always returns an empty list of transaction ids.")]
     Task<TransactionsImportResponse> ImportTransactionsAsync(string planId, CancellationToken cancellationToken = default);
 
     /// <summary>Returns a single transaction.</summary>

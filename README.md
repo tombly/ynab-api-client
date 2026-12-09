@@ -2,8 +2,10 @@
 
 A simple and maintainable .NET 10+ client for the [YNAB API](https://api.ynab.com) with no dependencies. Modern, idiomatic C#: immutable record models with `required` members, `DateOnly` for dates, optional parameters, and full IntelliSense documentation. The API surface is kept in sync with the OpenAPI specification committed to this repo (`open_api_spec.yaml`), and a spec-coverage test suite verifies that every API operation has a corresponding client method.
 
-The package follows [SemVer](https://semver.org): breaking changes bump the major version. The YNAB API version the package was built against is listed in the release notes of each version (currently **YNAB API v1.86.0**).
+The package follows [SemVer](https://semver.org): breaking changes bump the major version. The YNAB API version the package was built against is listed in the release notes of each version (currently **YNAB API v1.95.0**).
 
+> **Upgrading from 2.x?** Version 3.0 follows YNAB API v1.95.0: payees gain required fields, and a plan's scheduled transactions are full details. See [MIGRATING.md](MIGRATING.md#migrating-from-2x-to-3x).
+>
 > **Upgrading from 1.x?** Version 2.0 renames budgets to plans (following YNAB API v1.79.0) and modernizes the whole API surface. See [MIGRATING.md](MIGRATING.md) for the complete guide. Also note a server-side behavior change in API v1.85.0: transaction listings now default `since_date` to one year ago — pass an explicit `sinceDate` to retrieve older transactions.
 
 ## Usage

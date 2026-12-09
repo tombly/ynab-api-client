@@ -76,7 +76,7 @@ public class SerializationTests
     public void Unknown_response_fields_are_captured_as_additional_properties()
     {
         var payee = JsonSerializer.Deserialize<Payee>(
-            """{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false,"brand_new_field":42}""",
+            """{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false,"hidden":false,"categorization":"history","default_category_id":null,"brand_new_field":42}""",
             Options);
 
         Assert.NotNull(payee!.AdditionalProperties);
@@ -170,5 +170,38 @@ public class SerializationTests
         }, Options);
 
         Assert.Contains("\"type\":\"otherAsset\"", json);
+    }
+
+    [Fact]
+    public void Deserializes_payee_categorization_and_default_category()
+    {
+        var payee = JsonSerializer.Deserialize<Payee>(
+            """{"id":"7c8d67c8-6f9f-4f0f-9989-6d8f8f8f8f8f","name":"Grocer","deleted":false,"hidden":true,"categorization":"fixed","default_category_id":"33333333-3333-3333-3333-333333333333"}""",
+            Options);
+
+        Assert.True(payee!.Hidden);
+        Assert.Equal(PayeeCategorization.Fixed, payee.Categorization);
+        Assert.Equal(new Guid("33333333-3333-3333-3333-333333333333"), payee.DefaultCategoryId);
+    }
+
+    [Fact]
+    public void Plan_detail_scheduled_transactions_carry_detail_fields()
+    {
+        // Since API v1.89 the single plan response returns scheduled transactions with the same
+        // fields as their own endpoint: account name, payee and category names, and subtransactions.
+        var plan = JsonSerializer.Deserialize<PlanDetail>(
+            """
+            {"id":"44444444-4444-4444-4444-444444444444","name":"My Plan","scheduled_transactions":[{"id":"55555555-5555-5555-5555-555555555555",
+            "date_first":"2026-01-01","date_next":"2027-01-01","frequency":"yearly","amount":-240000,"amount_formatted":"-$240.00",
+            "amount_currency":-240.0,"account_id":"11111111-1111-1111-1111-111111111111","deleted":false,"account_name":"Checking",
+            "payee_name":"Insurer","category_name":"Split","subtransactions":[{"id":"66666666-6666-6666-6666-666666666666",
+            "scheduled_transaction_id":"55555555-5555-5555-5555-555555555555","amount":-120000,"deleted":false}]}]}
+            """,
+            Options);
+
+        var scheduled = Assert.Single(plan!.ScheduledTransactions!);
+        Assert.Equal("Checking", scheduled.AccountName);
+        Assert.Equal("Split", scheduled.CategoryName);
+        Assert.Equal(-120000, Assert.Single(scheduled.Subtransactions).Amount);
     }
 }

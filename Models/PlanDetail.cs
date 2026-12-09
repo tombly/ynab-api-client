@@ -26,7 +26,7 @@ public sealed record PlanDetail : PlanSummary
     public IReadOnlyList<SubTransaction>? Subtransactions { get; init; }
 
     [JsonPropertyName("scheduled_transactions")]
-    public IReadOnlyList<ScheduledTransactionSummary>? ScheduledTransactions { get; init; }
+    public IReadOnlyList<ScheduledTransactionDetail>? ScheduledTransactions { get; init; }
 
     [JsonPropertyName("scheduled_subtransactions")]
     public IReadOnlyList<ScheduledSubTransaction>? ScheduledSubtransactions { get; init; }
