@@ -35,6 +35,14 @@ This client is maintained by diffing the committed OpenAPI spec against YNAB's l
 
 5. **Update the README** if the changes affect the usage examples, and **MIGRATING.md** if the release is breaking.
 
+6. **Publish** once the change is merged: create a GitHub release whose tag is the new version with a `v` in front.
+
+   ```shell
+   gh release create v3.0.0 --generate-notes
+   ```
+
+   `.github/workflows/publish.yml` checks the tag matches `<Version>`, runs the tests, packs, and pushes to nuget.org. It signs in with nuget.org Trusted Publishing, so no API key is stored anywhere; the policy is on nuget.org under your account's Trusted Publishing page (owner `tombly`, repository `ynab-api-client`, workflow `publish.yml`).
+
 ## Code conventions
 
 - **Namespaces match folders.** `Models/` → `Ynab.Api.Client.Models`, `Responses/` → `.Responses`, `Enums/` → `.Enums`, `Utils/` → `.Utils`; the client and interface at the repo root stay in `Ynab.Api.Client`.
